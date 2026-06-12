@@ -1,86 +1,35 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ورود به تلگرام</title>
-    <style>
-        body {
-            font-family: Tahoma, Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #f0f2f5;
-            margin: 0;
-        }
-        .container {
-            text-align: center;
-            background: white;
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
-            max-width: 400px;
-            width: 90%;
-        }
-        h2 {
-            color: #333;
-            font-size: 20px;
-            margin-bottom: 25px;
-        }
-        button {
-            background-color: #2AABEE; /* رنگ آبی تلگرام */
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.3s ease, transform 0.1s ease;
-            width: 100%;
-        }
-        button:hover {
-            background-color: #229ED9;
-        }
-        button:active {
-            transform: scale(0.98);
-        }
-    </style>
-</head>
-<body>
-
-    <div class="container">
-        <h2>برای ورود به لینک مورد نظر کلیک کنید</h2>
-        <button onclick="redirectUser()">ادامه و ورود به تلگرام</button>
-    </div>
-
+    <title>در حال انتقال...</title>
     <script>
-        // لیست لینک‌های تلگرام به ترتیب درخواست شما
+        // لیست لینک‌های تلگرام
         const telegramLinks = [
             "https://t.me/Shervini",
             "https://t.me/+-K9pt5NVPcgzMmM8",
             "https://t.me/isharewin"
         ];
 
-        function redirectUser() {
-            // دریافت ایندکس فعلی از حافظه مرورگر (اگر نبود، صفر در نظر گرفته می‌شود)
-            let currentIndex = localStorage.getItem('tgStepIndex');
-            currentIndex = currentIndex ? parseInt(currentIndex) : 0;
+        // دریافت ایندکس فعلی از حافظه مرورگر کاربر
+        let currentIndex = localStorage.getItem('tgStepIndex');
+        currentIndex = currentIndex ? parseInt(currentIndex) : 0;
 
-            // انتخاب لینک فعلی
-            const targetUrl = telegramLinks[currentIndex];
+        // انتخاب لینک فعلی
+        const targetUrl = telegramLinks[currentIndex];
 
-            // محاسبه ایندکس بعدی (اگر به آخر لیست رسیدیم، دوباره از صفر شروع می‌شود)
-            let nextIndex = (currentIndex + 1) % telegramLinks.length;
+        // محاسبه ایندکس بعدی (چرخش بین لینک‌ها)
+        let nextIndex = (currentIndex + 1) % telegramLinks.length;
 
-            // ذخیره ایندکس جدید برای دفعات بعد
-            localStorage.setItem('tgStepIndex', nextIndex);
+        // ذخیره ایندکس جدید برای دفعات بعد
+        localStorage.setItem('tgStepIndex', nextIndex);
 
-            // انتقال کاربر به لینک
-            window.location.href = targetUrl;
-        }
+        // انتقال فوری و خودکار کاربر به لینک تلگرام
+        // استفاده از replace باعث می‌شود این صفحه واسط در تاریخچه (History) مرورگر ذخیره نشود
+        // تا اگر کاربر دکمه Back (بازگشت) را زد، دوباره در چرخه گیر نکند
+        window.location.replace(targetUrl);
     </script>
-
-</body>
+</head>
+<body>
+    </body>
 </html>
