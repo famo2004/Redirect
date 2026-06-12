@@ -1,8 +1,17 @@
 <!DOCTYPE html>
-<html lang="fa">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <title>در حال انتقال...</title>
+    <style>
+        /* صفحه در ابتدا کاملاً خالی و بدون استایل است تا کاربر چیزی نبیند */
+        body { margin: 0; background-color: #ffffff; font-family: Tahoma, Arial, sans-serif; text-align: center; }
+        
+        /* ظاهر لایه نجات که مخفی است */
+        #fallback-ui { display: none; margin-top: 20vh; }
+        .btn { display: inline-block; padding: 12px 24px; background-color: #2AABEE; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; }
+        p { color: #555; }
+    </style>
     <script>
         // لیست لینک‌های تلگرام
         const telegramLinks = [
@@ -11,25 +20,64 @@
             "https://t.me/isharewin"
         ];
 
-        // دریافت ایندکس فعلی از حافظه مرورگر کاربر
-        let currentIndex = localStorage.getItem('tgStepIndex');
-        currentIndex = currentIndex ? parseInt(currentIndex) : 0;
+        function executeRedirect() {
+            let currentIndex = 0;
+            
+            // لایه اول: مدیریت خطای محدودیت‌های حافظه مرورگر
+            try {
+                let savedIndex = localStorage.getItem('tgStepIndex');
+                if (savedIndex !== null) {
+                    currentIndex = parseInt(savedIndex);
+                }
+                
+                let nextIndex = (currentIndex + 1) % telegramLinks.length;
+                localStorage.setItem('tgStepIndex', nextIndex);
+            } catch (error) {
+                // اگر دسترسی به localStorage بسته بود، اسکریپت متوقف نمی‌شود
+                console.warn("دسترسی به حافظه مرورگر محدود شده است. انتقال به لینک پیش‌فرض انجام می‌شود.");
+            }
 
-        // انتخاب لینک فعلی
-        const targetUrl = telegramLinks[currentIndex];
+            const targetUrl = telegramLinks[currentIndex];
 
-        // محاسبه ایندکس بعدی (چرخش بین لینک‌ها)
-        let nextIndex = (currentIndex + 1) % telegramLinks.length;
+            // تنظیم لینک روی دکمه لایه نجات (برای احتیاط)
+            document.getElementById('fallback-btn').href = targetUrl;
 
-        // ذخیره ایندکس جدید برای دفعات بعد
-        localStorage.setItem('tgStepIndex', nextIndex);
+            // لایه دوم: اجرای متدهای چندگانه برای ریدایرکت با کمی تاخیر برای پردازش مرورگرهای موبایل
+            setTimeout(function() {
+                try {
+                    // تلاش اول: بهترین روش، بدون ثبت در تاریخچه
+                    window.location.replace(targetUrl);
+                } catch(e1) {
+                    try {
+                        // تلاش دوم: تغییر آدرس مستقیم
+                        window.location.href = targetUrl;
+                    } catch(e2) {
+                        // تلاش سوم: متد جایگزین دیگر
+                        window.location.assign(targetUrl);
+                    }
+                }
+            }, 50); 
 
-        // انتقال فوری و خودکار کاربر به لینک تلگرام
-        // استفاده از replace باعث می‌شود این صفحه واسط در تاریخچه (History) مرورگر ذخیره نشود
-        // تا اگر کاربر دکمه Back (بازگشت) را زد، دوباره در چرخه گیر نکند
-        window.location.replace(targetUrl);
+            // لایه سوم (نجات): اگر مرورگر تمام ریدایرکت‌های خودکار را مسدود کرد
+            // بعد از ۲.۵ ثانیه بررسی می‌کنیم. اگر کاربر هنوز در این صفحه بود، دکمه را نشان می‌دهیم.
+            setTimeout(function() {
+                document.getElementById('fallback-ui').style.display = 'block';
+            }, 2500);
+        }
+
+        // اجرای اسکریپت بلافاصله پس از آماده شدن ساختار صفحه
+        window.onload = executeRedirect;
     </script>
 </head>
 <body>
-    </body>
+    
+    <!-- این بخش کاملاً مخفی است و فقط در صورت شکستِ ریدایرکت، ظاهر می‌شود -->
+    <div id="fallback-ui">
+        <p>در حال انتقال به تلگرام...</p>
+        <p style="font-size: 14px;">اگر به صورت خودکار منتقل نشدید، لطفاً روی دکمه زیر کلیک کنید:</p>
+        <br>
+        <a id="fallback-btn" class="btn" href="#">ورود به لینک مورد نظر</a>
+    </div>
+
+</body>
 </html>
