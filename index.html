@@ -3,81 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <title>در حال انتقال...</title>
+    <!-- Meta Refresh به‌عنوان آخرین راه‌حل در صورت غیرفعال بودن JavaScript -->
+    <noscript>
+        <meta http-equiv="refresh" content="0;url=https://t.me/Shervini">
+    </noscript>
     <style>
-        /* صفحه در ابتدا کاملاً خالی و بدون استایل است تا کاربر چیزی نبیند */
-        body { margin: 0; background-color: #ffffff; font-family: Tahoma, Arial, sans-serif; text-align: center; }
-        
-        /* ظاهر لایه نجات که مخفی است */
+        body { margin: 0; background: #fff; font-family: Tahoma, Arial; text-align: center; }
         #fallback-ui { display: none; margin-top: 20vh; }
-        .btn { display: inline-block; padding: 12px 24px; background-color: #2AABEE; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; }
+        .btn { display: inline-block; padding: 12px 24px; background: #2AABEE; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; }
         p { color: #555; }
     </style>
-    <script>
-        // لیست لینک‌های تلگرام
-        const telegramLinks = [
-            "https://t.me/Shervini",
-            "https://t.me/+-K9pt5NVPcgzMmM8",
-            "https://t.me/isharewin"
-        ];
-
-        function executeRedirect() {
-            let currentIndex = 0;
-            
-            // لایه اول: مدیریت خطای محدودیت‌های حافظه مرورگر
-            try {
-                let savedIndex = localStorage.getItem('tgStepIndex');
-                if (savedIndex !== null) {
-                    currentIndex = parseInt(savedIndex);
-                }
-                
-                let nextIndex = (currentIndex + 1) % telegramLinks.length;
-                localStorage.setItem('tgStepIndex', nextIndex);
-            } catch (error) {
-                // اگر دسترسی به localStorage بسته بود، اسکریپت متوقف نمی‌شود
-                console.warn("دسترسی به حافظه مرورگر محدود شده است. انتقال به لینک پیش‌فرض انجام می‌شود.");
-            }
-
-            const targetUrl = telegramLinks[currentIndex];
-
-            // تنظیم لینک روی دکمه لایه نجات (برای احتیاط)
-            document.getElementById('fallback-btn').href = targetUrl;
-
-            // لایه دوم: اجرای متدهای چندگانه برای ریدایرکت با کمی تاخیر برای پردازش مرورگرهای موبایل
-            setTimeout(function() {
-                try {
-                    // تلاش اول: بهترین روش، بدون ثبت در تاریخچه
-                    window.location.replace(targetUrl);
-                } catch(e1) {
-                    try {
-                        // تلاش دوم: تغییر آدرس مستقیم
-                        window.location.href = targetUrl;
-                    } catch(e2) {
-                        // تلاش سوم: متد جایگزین دیگر
-                        window.location.assign(targetUrl);
-                    }
-                }
-            }, 50); 
-
-            // لایه سوم (نجات): اگر مرورگر تمام ریدایرکت‌های خودکار را مسدود کرد
-            // بعد از ۲.۵ ثانیه بررسی می‌کنیم. اگر کاربر هنوز در این صفحه بود، دکمه را نشان می‌دهیم.
-            setTimeout(function() {
-                document.getElementById('fallback-ui').style.display = 'block';
-            }, 2500);
-        }
-
-        // اجرای اسکریپت بلافاصله پس از آماده شدن ساختار صفحه
-        window.onload = executeRedirect;
-    </script>
 </head>
 <body>
-    
-    <!-- این بخش کاملاً مخفی است و فقط در صورت شکستِ ریدایرکت، ظاهر می‌شود -->
+    <!-- بخش پشتیبان که فقط در صورت شکست جاوااسکریپت یا بلاک‌شدن ریدایرکت دیده می‌شود -->
     <div id="fallback-ui">
         <p>در حال انتقال به تلگرام...</p>
-        <p style="font-size: 14px;">اگر به صورت خودکار منتقل نشدید، لطفاً روی دکمه زیر کلیک کنید:</p>
+        <p style="font-size:14px">اگر منتقل نشدید، روی دکمه زیر کلیک کنید:</p>
         <br>
-        <a id="fallback-btn" class="btn" href="#">ورود به لینک مورد نظر</a>
+        <a id="fallback-btn" class="btn" href="https://t.me/Shervini">ورود به تلگرام</a>
     </div>
 
+    <script>
+        (function() {
+            const links = [
+                "https://t.me/Shervini",
+                "https://t.me/+-K9pt5NVPcgzMmM8",
+                "https://t.me/isharewin"
+            ];
+
+            // ۱. دریافت ایندکس فعلی با مدیریت کامل خطاها و مقادیر نامعتبر
+            let index = 0;
+            try {
+                const saved = sessionStorage.getItem('tgStep'); // sessionStorage (نه localStorage) تا دکمه Back اذیت نکند
+                if (saved !== null) {
+                    const parsed = parseInt(saved, 10);
+                    if (!isNaN(parsed) && parsed >= 0 && parsed < links.length) {
+                        index = parsed;
+                    }
+                }
+            } catch(e) { /* دسترسی به حافظه ممکن نبود، ادامه می‌دهیم */ }
+
+            // ۲. ذخیره ایندکس بعدی (فقط اگر معتبر باشد)
+            const nextIndex = (index + 1) % links.length;
+            try {
+                sessionStorage.setItem('tgStep', nextIndex);
+            } catch(e) {}
+
+            const targetUrl = links[index];
+
+            // ۳. تنظیم لینک دکمه پشتیبان
+            const fallbackBtn = document.getElementById('fallback-btn');
+            if (fallbackBtn) fallbackBtn.href = targetUrl;
+
+            // ۴. اجرای فوری ریدایرکت با متدهای چندگانه و بدون delay غیرضروری
+            function redirectNow() {
+                // تلاش اول: replace (بدون ثبت تاریخچه)
+                try { window.location.replace(targetUrl); } catch(e) {}
+                // تلاش دوم: href مستقیم
+                if (window.location.href !== targetUrl) {
+                    window.location.href = targetUrl;
+                }
+            }
+
+            // اگر صفحه از DOMContentLoaded گذشته باشد، بلافاصله اجرا کن
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', redirectNow);
+            } else {
+                redirectNow();
+            }
+
+            // ۵. لایه نجات: اگر پس از ۲.۵ ثانیه همچنان در این صفحه باشیم، دکمه را نشان بده
+            setTimeout(function() {
+                if (document.getElementById('fallback-ui')) {
+                    document.getElementById('fallback-ui').style.display = 'block';
+                }
+            }, 2500);
+
+            // ۶. همچنین اگر کاربر با دکمه Back برگردد و sessionStorage ایندکس قبلی را داشته باشد،
+            //    مجدداً همان لینک قبلی را می‌زند نه لینک بعدی (مهم برای تجربه کاربر)
+            //    (چون ما ایندکس فعلی را ذخیره کردیم، نه بعدی. اما الان ایندکس بعدی را ذخیره کردیم،
+            //     برای Back اگر برگردد، nextIndex ذخیره شده برابر ایندکس قبلی خواهد بود که همان لینک را تکرار می‌کند.
+            //     اگر می‌خواهید از تکرار جلوگیری کنید، ایندکس فعلی را ذخیره کنید نه بعدی.
+            //     اینجا چون از replace استفاده می‌کنیم، Back اصلاً کار نمی‌کند، اما در صورت دور زدن با sessionStorage خوب است.)
+        })();
+    </script>
 </body>
 </html>
